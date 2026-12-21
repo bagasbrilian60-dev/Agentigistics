@@ -1,4 +1,7 @@
 .venv/
 __pycache__/
+.pytest_cache/
 .env
 data/logistik.db
+data/agent_log.jsonl
+data/notifikasi.log
