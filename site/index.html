@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Logistik</title>
+<meta name="description" content="An autonomous AI agent that detects shipment disruptions, reasons about them, and acts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.lang { display: flex; gap: 8px; }
+.lang-toggle {
+  display: inline-flex; background: #fff; border-radius: 999px; padding: 2px;
+  border: 1px solid #e2d1d7; box-shadow: 0 2px 6px rgba(0,0,0,.08);
+}
+.lang-toggle button {
+  background: transparent; border: 0; border-radius: 999px; padding: 7px 16px;
+  font: 600 .85rem 'Inter', system-ui, sans-serif; cursor: pointer;
+  color: #8f2548; opacity: .7; transition: opacity .3s, background .3s, color .3s;
+}
+.lang-toggle button.aktif { background: #8f2548; color: #fff; opacity: 1; box-shadow: none; }
+.lang-toggle button:not(.aktif) { color: #8f2548; }
+.lang-toggle button:hover { opacity: .9; }
+.lang-toggle button:focus-visible { outline: 3px solid #4a0f26; outline-offset: 3px; }
+@media (max-width: 900px) { .lang { margin-left: auto; } }
+</style>
+</head>
+<body>
+
+<aside class="rail">
+  <div class="brand">Agent<br>Logistik</div>
+  <nav>
+    <a href="#hero" data-i18n="nav.home">Home</a>
+    <a href="#masalah" data-i18n="nav.problem">Problem</a>
+    <a href="#cara" data-i18n="nav.how">How it works</a>
+    <a href="#demo" data-i18n="nav.demo">Demo</a>
+    <a href="#dampak" data-i18n="nav.impact">Impact</a>
+    <a href="#bisnis" data-i18n="nav.business">Business</a>
+    <a href="#kontak" data-i18n="nav.contact">Contact</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <div class="lang-toggle">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="id">ID</button>
+    </div>
+  </div>
+  <div class="rail-foot" data-i18n-html="rail.foot">Create AI Agents Championship<br>Business category</div>
+</aside>
+
+<main>
+  <section class="hero" id="hero">
+    <div class="wrap hero-inner">
+      <p class="eyebrow fade" data-i18n="hero.eyebrow">AI agent for logistics</p>
+      <h1 class="split" data-i18n="hero.title">Shipment disruptions handled before customers have to ask</h1>
+      <p class="lead fade" data-i18n="hero.lead">An autonomous agent that detects disruptions, reasons about them, and acts: it finds alternative routes, moves cargo to other trucks, and notifies customers.</p>
+      <div class="actions fade">
+        <a class="btn" href="#demo" data-i18n="hero.cta1">See the demo</a>
+        <a class="btn" href="#cara" data-i18n="hero.cta2">How it works</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="masalah">
+    <div class="wrap">
+      <p class="eyebrow fade" data-i18n="problem.eyebrow">The problem</p>
+      <h2 class="split" data-i18n="problem.title">One road closes, dozens of manual decisions</h2>
+      <div class="grid3">
+        <article class="card"><h3 data-i18n="slow.t">Slow</h3><p data-i18n="slow.p">Dispatchers check status, look for routes, reassign trucks, then contact customers one by one.</p></article>
+        <article class="card"><h3 data-i18n="error.t">Error-prone</h3><p data-i18n="error.p">Truck capacity and deadlines are easy to miss when many shipments are affected at once.</p></article>
+        <article class="card"><h3 data-i18n="audit.t">Hard to audit</h3><p data-i18n="audit.p">The reasoning behind a decision is rarely recorded, so it is hard to review later.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="cara">
+    <div class="wrap">
+      <p class="eyebrow fade" data-i18n="how.eyebrow">How it works</p>
+      <h2 class="split" data-i18n="how.title">Four steps from alert to resolution</h2>
+      <div class="grid4">
+        <article class="card"><div class="no">01</div><h3 data-i18n="step1.t">Detect</h3><p data-i18n="step1.p">An alert arrives and the agent reads the incident and the affected shipments.</p></article>
+        <article class="card"><div class="no">02</div><h3 data-i18n="step2.t">Reason</h3><p data-i18n="step2.p">A language model picks the right tool based on data, not guesses.</p></article>
+        <article class="card"><div class="no">03</div><h3 data-i18n="step3.t">Act</h3><p data-i18n="step3.p">Routes are changed, cargo is reassigned, and customers are notified.</p></article>
+        <article class="card"><div class="no">04</div><h3 data-i18n="step4.t">Record</h3><p data-i18n="step4.p">Every decision is stored so it can be audited and replayed.</p></article>
+      </div>
+      <h3 class="sub split" data-i18n="why.title">Why this is an agent, not a chatbot</h3>
+      <div class="grid4">
+        <article class="card"><h3 data-i18n="w1.t">It acts</h3><p data-i18n="w1.p">Calls tools to change routes, trucks, and notifications.</p></article>
+        <article class="card"><h3 data-i18n="w2.t">Self-correcting</h3><p data-i18n="w2.p">When an argument is wrong, the agent reads the error message and fixes its own call.</p></article>
+        <article class="card"><h3 data-i18n="w3.t">Reliable</h3><p data-i18n="w3.p">Route and capacity calculations are done by tested tools.</p></article>
+        <article class="card"><h3 data-i18n="w4.t">Resilient</h3><p data-i18n="w4.p">Switches models automatically when the main model fails or is slow.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="demo">
+    <div class="wrap">
+      <p class="eyebrow fade" data-i18n="demo.eyebrow">Demo</p>
+      <h2 class="split" data-i18n="demo.title">Watch the agent work, step by step</h2>
+      <div class="tabs fade">
+        <button class="btn tab active" data-s="jalan_tutup" data-i18n="tab.road">Road closed</button>
+        <button class="btn tab" data-s="truk_rusak" data-i18n="tab.truck">Truck breakdown</button>
+      </div>
+      <div class="demo-grid">
+        <div class="panel reveal">
+          <div class="cover"></div>
+          <h3 data-i18n="demo.trace">Agent reasoning trace</h3>
+          <div id="langkah" class="langkah-list" data-lenis-prevent></div>
+          <button class="btn btn-gelap" id="putar" data-i18n="demo.replay">Replay</button>
+        </div>
+        <div class="panel reveal">
+          <div class="cover"></div>
+          <h3 data-i18n="demo.map">Route network</h3>
+          <svg id="peta" viewBox="0 0 520 320" role="img" aria-label="Route network map"></svg>
+          <p class="cap" id="capPeta"></p>
+          <p class="ringkas" id="ringkas"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="dampak">
+    <div class="wrap">
+      <p class="eyebrow fade" data-i18n="impact.eyebrow">Impact</p>
+      <h2 class="split" data-i18n="impact.title">Numbers from incidents that were actually run</h2>
+      <div class="metrics grid3">
+        <article class="card"><div class="lbl" data-i18n="m.handled">Shipments handled</div><div class="big" id="m-ditangani">0</div></article>
+        <article class="card"><div class="lbl" data-i18n="m.notif">Notifications sent</div><div class="big" id="m-notif">0</div></article>
+        <article class="card"><div class="lbl" data-i18n="m.ontime">Arriving before the deadline</div><div class="big" id="m-tepat">-</div></article>
+        <article class="card"><div class="lbl" data-i18n="m.secs">Agent time (seconds)</div><div class="big" id="m-detik">0</div></article>
+        <article class="card"><div class="lbl" data-i18n="m.manual">Estimated manual time (minutes)</div><div class="big" id="m-manual">0</div></article>
+        <article class="card"><div class="lbl" data-i18n="m.saved">Estimated time saved (minutes)</div><div class="big" id="m-hemat">0</div></article>
+      </div>
+      <p class="note fade" data-i18n="impact.note">Manual time is an assumption of 10 minutes per shipment, not a measurement. Shipment data is simulated, while the agent's steps are a real recording.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="bisnis">
+    <div class="wrap">
+      <p class="eyebrow fade" data-i18n="biz.eyebrow">Business</p>
+      <h2 class="split" data-i18n="biz.title">Who needs it, and where it goes next</h2>
+      <div class="grid3">
+        <article class="card"><h3 data-i18n="b1.t">Logistics operators</h3><p data-i18n="b1.p">Delivery companies that handle many disruptions every day.</p></article>
+        <article class="card"><h3 data-i18n="b2.t">Distributors and manufacturers</h3><p data-i18n="b2.p">Fleet owners whose delivery promises depend on punctuality.</p></article>
+        <article class="card"><h3 data-i18n="b3.t">E-commerce fulfillment</h3><p data-i18n="b3.p">Warehouses with high order volume and customers waiting for updates.</p></article>
+      </div>
+      <p class="note fade" data-i18n="biz.note">These segments are hypotheses to be tested through a pilot.</p>
+      <h3 class="sub split" data-i18n="road.title">Roadmap</h3>
+      <div class="grid4">
+        <article class="card"><div class="no" data-i18n="r1.tag">Now</div><h3 data-i18n="r1.t">Prototype</h3><p data-i18n="r1.p">The agent runs on simulated data with an auditable log.</p></article>
+        <article class="card"><div class="no" data-i18n="r2.tag">Next</div><h3 data-i18n="r2.t">Integration</h3><p data-i18n="r2.p">Connect the tools to a company's TMS or ERP.</p></article>
+        <article class="card"><div class="no" data-i18n="r3.tag">Then</div><h3 data-i18n="r3.t">Real world</h3><p data-i18n="r3.p">WhatsApp Business API, real maps and GPS.</p></article>
+        <article class="card"><div class="no" data-i18n="r4.tag">Goal</div><h3 data-i18n="r4.t">Pilot</h3><p data-i18n="r4.p">Test with one real logistics operator.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="kontak">
+    <div class="wrap">
+      <p class="eyebrow fade" data-i18n="contact.label">KONTAK</p>
+      <h2 class="split" data-i18n="contact.title">Mari kembangkan proyek berikutnya bersama</h2>
+      <p class="lead fade" data-i18n="contact.intro">Saya terbuka untuk kerja sama mengembangkan proyek logistik AI Anda. Kirim pesan atau jadwalkan obrolan.</p>
+      <div class="contact-list fade">
+        <a href="mailto:agentigistik@gmail.com" class="contact-link" data-i18n-html="contact.email">
+          <span class="contact-ketik">Email</span> <span class="contact-nilai">agentigistik@gmail.com</span>
+        </a>
+        <a href="tel:+6283130979454" class="contact-link" data-i18n-html="contact.phone">
+          <span class="contact-ketik">Kontak</span> <span class="contact-nilai">+62-831-3097-9454 (Brilian)</span>
+        </a>
+        <a href="https://www.linkedin.com/search/results/all/?keywords=Agentigistics&origin=RICH_QUERY_SUGGESTION&heroEntityKey=urn%3Ali%3Aorganization%3A144292532&position=0" class="contact-link" target="_blank" rel="noopener noreferrer" data-i18n-html="contact.linkedin">
+          <span class="contact-ketik">LinkedIn</span> <span class="contact-nilai">Agentigistics</span>
+        </a>
+      </div>
+      <div class="actions fade" style="margin-top: 34px; justify-content: center;">
+        <a href="mailto:agentigistik@gmail.com?subject=Kolaborasi%20Agent%20Logistik" class="btn" data-i18n="contact.cta">Mari bicara</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="sec foot">
+    <div class="wrap">
+      <h2 class="split" data-i18n="foot.title">From simulation to real operations</h2>
+      <p class="lead fade" data-i18n="foot.lead">An agent that doesn't just answer, but gets the work done.</p>
+      <div class="actions fade"><a class="btn" href="#hero" data-i18n="foot.cta">Back to top</a></div>
+    </div>
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

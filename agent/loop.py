@@ -3,15 +3,15 @@ import json
 
 from agent import llm
 from agent.logger import catat
-from agent.prompts import SYSTEM_PROMPT
+from agent.prompts import get_system_prompt
 from tools.registry import SEMUA_TOOLS, TOOLS_BY_NAME
 
 MAKS_LANGKAH = 25
 
 
-def jalankan_agent(tugas: str) -> str:
+def jalankan_agent(tugas: str, lang: str = "id") -> str:
     pesan = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": get_system_prompt(lang)},
         {"role": "user", "content": tugas},
     ]
     for _ in range(MAKS_LANGKAH):
@@ -20,7 +20,7 @@ def jalankan_agent(tugas: str) -> str:
 
         if not msg.tool_calls:
             teks = msg.content or ""
-            catat("jawaban_akhir", {"teks": teks})
+            catat("jawaban_akhir", {"teks": teks, "_lang": lang})
             return teks
 
         ids = [tc.id or f"call_{i}" for i, tc in enumerate(msg.tool_calls)]
@@ -52,12 +52,12 @@ def jalankan_agent(tugas: str) -> str:
                     hasil = {"error": str(e), "parameter_yang_benar": param}
                 except Exception as e:
                     hasil = {"error": str(e)}
-            catat("tool_call", {"tool": nama, "args": args, "hasil": hasil})
+            catat("tool_call", {"tool": nama, "args": args, "hasil": hasil, "_lang": lang})
             pesan.append({
                 "role": "tool",
                 "tool_call_id": ids[i],
                 "content": json.dumps(hasil, ensure_ascii=False, default=str),
             })
 
-    catat("jawaban_akhir", {"teks": "Berhenti: batas langkah tercapai."})
+    catat("jawaban_akhir", {"teks": "Berhenti: batas langkah tercapai.", "_lang": lang})
     return "Berhenti: batas langkah tercapai."

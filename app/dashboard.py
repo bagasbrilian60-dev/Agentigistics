@@ -1,3 +1,4 @@
+import html
 import json
 import sys
 import time
@@ -11,6 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from agent import llm, logger  # noqa: E402
 from agent.loop import jalankan_agent  # noqa: E402
 from app.metrics import baca_log, durasi_log, hitung_dampak  # noqa: E402
+from app.showcase import tampilkan_showcase  # noqa: E402
+from app.style import CSS  # noqa: E402
 from data.generator import buat_data  # noqa: E402
 from data.scenarios import apply_scenario  # noqa: E402
 from tools._db import query  # noqa: E402
@@ -19,9 +22,32 @@ NAMA = {
     "jalan_tutup": "Jalan Bekasi-Bandung ditutup (banjir)",
     "truk_rusak": "Truk T-01 mogok di jalan",
 }
+WARNA = {
+    "daftar_kejadian_baru": "#38bdf8",
+    "cek_status_pengiriman": "#38bdf8",
+    "truk_tersedia": "#38bdf8",
+    "cari_rute_alternatif": "#a78bfa",
+    "alokasi_ulang_truk": "#a78bfa",
+    "kirim_notifikasi": "#34d399",
+    "selesaikan_kejadian": "#fbbf24",
+}
 NOTIF_LOG = Path(__file__).resolve().parent.parent / "data" / "notifikasi.log"
 
-st.set_page_config(page_title="Agent Logistik", layout="wide")
+# --- Bahasa: baca dari query params, cadangan session_state, default id ---
+VALID_LANGS = {"id", "en"}
+DEFAULT_LANG = "id"
+_qp = st.query_params
+_lang_qp = _qp.get("lang", DEFAULT_LANG)
+if _lang_qp not in VALID_LANGS:
+    _lang_qp = DEFAULT_LANG
+if "lang" not in st.session_state:
+    st.session_state["lang"] = _lang_qp
+elif _lang_qp != st.session_state["lang"]:
+    st.session_state["lang"] = _lang_qp
+LANG = st.session_state["lang"]
+
+st.set_page_config(page_title="Agent Logistik", page_icon="🛰️", layout="wide")
+st.markdown("<style>" + CSS + "</style>", unsafe_allow_html=True)
 
 
 def aman(sql):
@@ -42,38 +68,62 @@ def gambar_jaringan(judul, abaikan_status, jalur_hijau=()):
         tutup = r["status"] == "tutup" and not abaikan_status
         fig.add_trace(go.Scatter(
             x=[x0, x1], y=[y0, y1], mode="lines", showlegend=False,
-            line=dict(color="#e74c3c" if tutup else "#95a5a6",
+            line=dict(color="#f87171" if tutup else "#475569",
                       width=4 if tutup else 2,
                       dash="dash" if tutup else "solid"),
             hoverinfo="text",
             text=f"{r['asal']}-{r['tujuan']} ({'tutup' if tutup else 'normal'})"))
     for jalur in jalur_hijau:
+        xs = [pos[k][0] for k in jalur]
+        ys = [pos[k][1] for k in jalur]
         fig.add_trace(go.Scatter(
-            x=[pos[k][0] for k in jalur], y=[pos[k][1] for k in jalur],
-            mode="lines", showlegend=False, hoverinfo="skip",
-            line=dict(color="#27ae60", width=5)))
+            x=xs, y=ys, mode="lines", showlegend=False, hoverinfo="skip",
+            line=dict(color="rgba(52,211,153,0.22)", width=14)))
+        fig.add_trace(go.Scatter(
+            x=xs, y=ys, mode="lines", showlegend=False, hoverinfo="skip",
+            line=dict(color="#34d399", width=5)))
     fig.add_trace(go.Scatter(
         x=[p[0] for p in pos.values()], y=[p[1] for p in pos.values()],
         mode="markers+text", text=list(pos), textposition="top center",
-        marker=dict(size=12, color="#2980b9"), showlegend=False,
-        hoverinfo="text"))
-    fig.update_layout(title=judul, height=380,
-                      margin=dict(l=10, r=10, t=45, b=10),
-                      xaxis=dict(visible=False), yaxis=dict(visible=False))
+        textfont=dict(color="#e2e8f0", size=13),
+        marker=dict(size=15, color="#22d3ee",
+                    line=dict(color="#0e7490", width=3)),
+        showlegend=False, hoverinfo="text"))
+    fig.update_layout(
+        title=dict(text=judul, font=dict(size=15, color="#e2e8f0")),
+        height=400, margin=dict(l=10, r=10, t=50, b=10),
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(color="#cbd5e1"),
+        xaxis=dict(visible=False), yaxis=dict(visible=False))
     return fig
 
 
-def tampilkan_langkah(daftar):
-    n = 0
+def html_langkah(daftar):
+    keluar, n = [], 0
     for e in daftar:
-        if e["jenis"] == "tool_call":
-            n += 1
-            args = json.dumps(e["args"], ensure_ascii=False)
-            st.markdown(f"**{n}. `{e['tool']}`** `{args}`")
-            hasil = json.dumps(e["hasil"], ensure_ascii=False, default=str)
-            st.caption(hasil[:220])
-        else:
-            st.success(e.get("teks", ""))
+        if e["jenis"] != "tool_call":
+            continue
+        n += 1
+        w = WARNA.get(e["tool"], "#94a3b8")
+        arg = html.escape(json.dumps(e["args"], ensure_ascii=False))
+        hasil = html.escape(
+            json.dumps(e["hasil"], ensure_ascii=False, default=str)[:240])
+        keluar.append(
+            f'<div class="langkah" style="--w:{w}"><div class="no">{n}</div>'
+            f'<div><div class="nama">{e["tool"]}</div>'
+            f'<div class="arg">{arg}</div>'
+            f'<div class="hasil">{hasil}</div></div></div>')
+    return "".join(keluar)
+
+
+def tampilkan_langkah(daftar, dengan_akhir=True):
+    h = html_langkah(daftar)
+    if h:
+        st.markdown(h, unsafe_allow_html=True)
+    if dengan_akhir:
+        for e in daftar:
+            if e["jenis"] == "jawaban_akhir":
+                st.success(e.get("teks", ""))
 
 
 def buat_hook(wadah, daftar):
@@ -84,8 +134,14 @@ def buat_hook(wadah, daftar):
     return hook
 
 
+def kartu(label, nilai, ket=""):
+    return (f'<div class="kartu"><div class="l">{label}</div>'
+            f'<div class="v">{nilai}</div><div class="k">{ket}</div></div>')
+
+
 with st.sidebar:
-    st.header("Panel kontrol")
+    st.markdown('<div class="brand">🛰️ <b>Agent Logistik</b><br>'
+                '<span>Control room</span></div>', unsafe_allow_html=True)
     skenario = st.selectbox("Skenario gangguan", list(NAMA),
                             format_func=NAMA.get)
     menit_manual = st.slider(
@@ -94,9 +150,40 @@ with st.sidebar:
     putar = st.button("Putar ulang log terakhir")
     st.caption("Urutan model: " + " > ".join(llm.RANTAI))
 
-st.title("Agent Logistik")
-st.caption("AI agent yang mendeteksi gangguan pengiriman, menalar, "
-           "lalu bertindak otomatis.")
+# Bagian 1: Situs Showcase (menyatu langsung di halaman utama, tanpa iframe)
+try:
+    tampilkan_showcase()
+except (FileNotFoundError, ValueError) as exc:
+    st.warning(f"Situs Showcase tidak dapat dimuat: {exc}")
+
+# Transisi visual dari Situs Showcase menuju Control Room
+st.markdown(
+    '<div id="control-room" class="showcase-bridge">'
+    '<span class="bridge-line"></span>'
+    '<div class="bridge-text">'
+    '<span class="bridge-pill">Control Room Interaktif</span>'
+    '<p>Jalankan simulasi gangguan langsung, pantau penalaran AI agent, '
+    'dan audit seluruh keputusan armada.</p>'
+    '</div>'
+    '<span class="bridge-line"></span>'
+    '</div>',
+    unsafe_allow_html=True)
+
+# Bagian 2: Agent Logistik / Control Room
+st.markdown(
+    '<div class="hero"><h1>AGENT LOGISTIK</h1>'
+    '<p>AI agent otonom yang mendeteksi gangguan pengiriman, menalar, '
+    'lalu bertindak.</p>'
+    '<span class="chip">Tool-using agent</span>'
+    '<span class="chip">Audit log</span>'
+    '<span class="chip hijau">Model fallback</span></div>',
+    unsafe_allow_html=True)
+
+if "entri" not in st.session_state:
+    awal = baca_log()
+    if awal:
+        st.session_state["entri"] = awal
+        st.session_state["detik"] = durasi_log(awal)
 
 if jalankan:
     logger.LOG.unlink(missing_ok=True)
@@ -113,7 +200,9 @@ if jalankan:
         with st.spinner("Agent bekerja, mohon tunggu..."):
             jalankan_agent(
                 "PERINGATAN OTOMATIS: " + kejadian["deskripsi"] +
-                ". Tangani semua pengiriman terdampak sampai tuntas.")
+                ". Tangani semua pengiriman terdampak sampai tuntas.",
+                lang=LANG,
+            )
         st.session_state["detik"] = time.time() - mulai
     except Exception as e:
         st.error(f"Agent gagal: {e}")
@@ -128,69 +217,95 @@ if putar:
     if not entri_putar:
         st.warning("Belum ada log. Jalankan agent (live) dulu.")
     else:
-        wadah = st.empty()
-        tampil = []
-        for e in entri_putar:
-            tampil.append(e)
-            with wadah.container():
-                tampilkan_langkah(tampil)
-            time.sleep(0.8)
-        wadah.empty()
-        st.session_state["entri"] = entri_putar
-        st.session_state["detik"] = durasi_log(entri_putar)
+        log_lang = entri_putar[-1].get("_lang", "id") if entri_putar else "id"
+        if log_lang != LANG:
+            other = "ID" if LANG == "en" else "EN"
+            st.warning(f"Log terakhir dalam bahasa {other}. Pilih bahasa {other} untuk memutar ulang, atau jalankan agent (live) dalam bahasa ini.")
+        else:
+            wadah = st.empty()
+            tampil = []
+            for e in entri_putar:
+                tampil.append(e)
+                with wadah.container():
+                    tampilkan_langkah(tampil)
+                time.sleep(0.8)
+            wadah.empty()
+            st.session_state["entri"] = entri_putar
+            st.session_state["detik"] = durasi_log(entri_putar)
 
 entri = st.session_state.get("entri")
-kej = aman("SELECT deskripsi, status FROM kejadian ORDER BY id DESC LIMIT 1")
-if kej:
-    st.subheader("Kejadian")
-    st.warning(f"{kej[0]['deskripsi']} (status: {kej[0]['status']})")
-
 if not entri:
     st.info("Pilih skenario di panel kiri, lalu klik Jalankan agent (live) "
             "atau Putar ulang log terakhir.")
     st.stop()
 
 d = hitung_dampak(entri, st.session_state.get("detik", 0.0), menit_manual)
-st.subheader("Dampak")
-k1, k2, k3, k4, k5 = st.columns(5)
-k1.metric("Pengiriman ditangani", d["pengiriman_diperiksa"])
-k2.metric("Notifikasi terkirim", d["notifikasi"])
-k3.metric("Tiba sebelum batas waktu",
-          f"{d['tepat_waktu']}/{d['total_rute']}" if d["total_rute"] else "n/a")
-k4.metric("Waktu agent", f"{d['detik_agent']:.0f} dtk")
-k5.metric("Estimasi waktu dihemat", f"{d['hemat_menit']:.0f} mnt")
-st.caption("Estimasi waktu dihemat = jumlah pengiriman x asumsi waktu manual "
-           "per pengiriman (slider di panel kiri) dikurangi waktu agent. "
-           "Asumsi ini bisa diubah.")
+kej = aman("SELECT deskripsi, status FROM kejadian ORDER BY id DESC LIMIT 1")
 
-st.subheader("Jaringan rute")
-jalur = []
-for e in entri:
-    if (e["jenis"] == "tool_call" and e["tool"] == "cari_rute_alternatif"
-            and isinstance(e["hasil"], dict) and e["hasil"].get("ditemukan")):
-        j = tuple(e["hasil"]["jalur"])
-        if j not in jalur:
-            jalur.append(j)
-a, b = st.columns(2)
-a.plotly_chart(gambar_jaringan("Sebelum gangguan", True), key="sebelum")
-b.plotly_chart(
-    gambar_jaringan("Sesudah: jalan tutup (merah), rute agent (hijau)",
-                    False, jalur), key="sesudah")
+tab1, tab2, tab3, tab4 = st.tabs(
+    ["Ringkasan", "Penalaran agent", "Jaringan rute", "Data"])
 
-st.subheader("Kondisi sesudah agent bertindak")
-t1, t2 = st.columns(2)
-t1.markdown("**Pengiriman**")
-t1.dataframe(aman(
-    "SELECT id, asal, tujuan, berat_kg, pelanggan, batas_waktu_jam, status, "
-    "truk_id FROM pengiriman"), hide_index=True)
-t2.markdown("**Armada**")
-t2.dataframe(aman(
-    "SELECT id, kapasitas_kg, muatan_kg, lokasi, status FROM truk"),
-    hide_index=True)
+with tab1:
+    if kej:
+        selesai = kej[0]["status"] == "selesai"
+        kelas = "ok" if selesai else ""
+        chip = "hijau" if selesai else "merah"
+        label = "DITANGANI" if selesai else "AKTIF"
+        teks = html.escape(kej[0]["deskripsi"])
+        st.markdown(
+            f'<div class="insiden {kelas}"><span class="chip {chip}">'
+            f'{label}</span> {teks}</div>', unsafe_allow_html=True)
+    tepat = (f"{d['tepat_waktu']}/{d['total_rute']}"
+             if d["total_rute"] else "n/a")
+    isi = [
+        ("Pengiriman ditangani", d["pengiriman_diperiksa"], "diperiksa agent"),
+        ("Notifikasi terkirim", d["notifikasi"], "ke pelanggan"),
+        ("Tiba sebelum batas", tepat, "dengan rute baru"),
+        ("Waktu agent", f"{d['detik_agent']:.0f} dtk", "sampai kejadian selesai"),
+        ("Estimasi waktu dihemat", f"{d['hemat_menit']:.0f} mnt",
+         f"asumsi {menit_manual} mnt per pengiriman"),
+    ]
+    for kolom, k in zip(st.columns(5), isi):
+        kolom.markdown(kartu(*k), unsafe_allow_html=True)
+    st.caption("Estimasi waktu dihemat = jumlah pengiriman x asumsi waktu "
+               "manual (slider di panel kiri) dikurangi waktu agent. "
+               "Asumsi ini bisa diubah.")
+    st.markdown("#### Ringkasan dari agent")
+    for e in entri:
+        if e["jenis"] == "jawaban_akhir":
+            st.success(e.get("teks", ""))
 
-with st.expander("Jejak penalaran agent (semua langkah)", expanded=True):
-    tampilkan_langkah(entri)
-with st.expander("Notifikasi terkirim"):
+with tab2:
+    st.markdown("#### Jejak penalaran agent")
+    tampilkan_langkah(entri, dengan_akhir=False)
+
+with tab3:
+    jalur = []
+    for e in entri:
+        if (e["jenis"] == "tool_call" and e["tool"] == "cari_rute_alternatif"
+                and isinstance(e["hasil"], dict)
+                and e["hasil"].get("ditemukan")):
+            j = tuple(e["hasil"]["jalur"])
+            if j not in jalur:
+                jalur.append(j)
+    a, b = st.columns(2)
+    a.plotly_chart(gambar_jaringan("Sebelum gangguan", True),
+                   theme=None, key="sebelum")
+    b.plotly_chart(
+        gambar_jaringan("Sesudah: jalan tutup (merah), rute agent (hijau)",
+                        False, jalur), theme=None, key="sesudah")
+
+with tab4:
+    t1, t2 = st.columns(2)
+    t1.markdown("**Pengiriman**")
+    t1.dataframe(aman(
+        "SELECT id, asal, tujuan, berat_kg, pelanggan, batas_waktu_jam, "
+        "status, truk_id FROM pengiriman"), hide_index=True)
+    t2.markdown("**Armada**")
+    t2.dataframe(aman(
+        "SELECT id, kapasitas_kg, muatan_kg, lokasi, status FROM truk"),
+        hide_index=True)
+    st.markdown("**Notifikasi terkirim**")
     if NOTIF_LOG.exists():
         st.code(NOTIF_LOG.read_text(encoding="utf-8"), language=None)
     else:
