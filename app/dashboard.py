@@ -142,6 +142,21 @@ def kartu(label, nilai, ket=""):
 with st.sidebar:
     st.markdown('<div class="brand">🛰️ <b>Agent Logistik</b><br>'
                 '<span>Control room</span></div>', unsafe_allow_html=True)
+    # --- Tombol bahasa kapsul horizontal ---
+    _lang_label = "ID" if LANG == "id" else "EN"
+    _new_label = st.radio(
+        "Bahasa",
+        options=["ID", "EN"],
+        index=0 if LANG == "id" else 1,
+        horizontal=True,
+        label_visibility="collapsed",
+        key="lang_radio_dash",
+    )
+    if _new_label != _lang_label:
+        _new_lang = "id" if _new_label == "ID" else "en"
+        st.query_params["lang"] = _new_lang
+        st.session_state["lang"] = _new_lang
+        st.rerun()
     skenario = st.selectbox("Skenario gangguan", list(NAMA),
                             format_func=NAMA.get)
     menit_manual = st.slider(
@@ -152,7 +167,7 @@ with st.sidebar:
 
 # Bagian 1: Situs Showcase (menyatu langsung di halaman utama, tanpa iframe)
 try:
-    tampilkan_showcase()
+    tampilkan_showcase(lang=LANG)
 except (FileNotFoundError, ValueError) as exc:
     st.warning(f"Situs Showcase tidak dapat dimuat: {exc}")
 
