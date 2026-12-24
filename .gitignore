@@ -5,3 +5,4 @@ __pycache__/
 data/logistik.db
 data/agent_log.jsonl
 data/notifikasi.log
+.streamlit/secrets.toml

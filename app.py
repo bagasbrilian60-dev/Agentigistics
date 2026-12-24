@@ -55,6 +55,11 @@ I18N_PY = {
         "rk.msg.agent_lang": "Bahasa agent: {lang}",
         "scenario.jalan_tutup": "Jalan ditutup",
         "scenario.truk_rusak": "Truk mogok",
+        "auth.sign_in": "Masuk",
+        "auth.sign_up": "Daftar",
+        "auth.sign_out": "Keluar",
+        "auth.welcome": "Halo, {name}",
+        "auth.not_configured": "Autentikasi belum dikonfigurasi",
     },
     "en": {
         "rk.title": "Control Room",
@@ -86,6 +91,11 @@ I18N_PY = {
         "rk.msg.agent_lang": "Agent language: {lang}",
         "scenario.jalan_tutup": "Road closed",
         "scenario.truk_rusak": "Truck breakdown",
+        "auth.sign_in": "Sign in",
+        "auth.sign_up": "Sign up",
+        "auth.sign_out": "Sign out",
+        "auth.welcome": "Hello, {name}",
+        "auth.not_configured": "Authentication not configured",
     },
 }
 
@@ -107,6 +117,28 @@ elif lang_qp != st.session_state["lang"]:
     st.session_state["lang"] = lang_qp
 
 lang = st.session_state["lang"]
+
+# --- Konfigurasi autentikasi Clerk via st.login (OIDC) ---
+def auth_tersedia():
+    try:
+        auth_cfg = st.secrets.get("auth", {})
+        return bool(
+            auth_cfg.get("client_id")
+            and auth_cfg.get("client_secret")
+            and auth_cfg.get("server_metadata_url")
+        )
+    except Exception:
+        return False
+
+AUTH_READY = auth_tersedia()
+
+def user_login_status():
+    if not AUTH_READY:
+        return False
+    try:
+        return st.user.is_logged_in
+    except Exception:
+        return False
 
 # Inisialisasi status agent di session_state
 if "agent_status" not in st.session_state:
@@ -282,7 +314,7 @@ else:
 
 # --- Header kapsul: brand + tombol bahasa (native Streamlit, di luar iframe) ---
 st.markdown('<div class="header-capsule">', unsafe_allow_html=True)
-hc_brand, hc_lang = st.columns([3, 1])
+hc_brand, hc_lang, hc_akun = st.columns([3, 1, 1])
 with hc_brand:
     st.markdown('<div class="header-brand">Agent<br>Logistik</div>', unsafe_allow_html=True)
 with hc_lang:
@@ -300,6 +332,22 @@ with hc_lang:
         st.query_params["lang"] = new_lang
         st.session_state["lang"] = new_lang
         st.rerun()
+with hc_akun:
+    if user_login_status():
+        nama_pengguna = st.user.name or st.user.email or "Pengguna"
+        st.caption(py_t("auth.welcome", lang, name=nama_pengguna))
+        if st.button(py_t("auth.sign_out", lang), key="btn_logout", use_container_width=True, on_click=st.logout):
+            pass
+    else:
+        if not AUTH_READY:
+            st.caption(py_t("auth.not_configured", lang))
+        col_masuk, col_daftar = st.columns(2)
+        with col_masuk:
+            if st.button(py_t("auth.sign_in", lang), key="btn_masuk", use_container_width=True, disabled=not AUTH_READY):
+                st.login()
+        with col_daftar:
+            if st.button(py_t("auth.sign_up", lang), key="btn_daftar", use_container_width=True, disabled=not AUTH_READY):
+                st.login()
 st.markdown('</div>', unsafe_allow_html=True)
 
 # Style tombol bahasa agar terlihat seperti kapsul toggle
