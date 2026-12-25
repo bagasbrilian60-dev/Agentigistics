@@ -12,7 +12,14 @@ section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
   color: #4a0f26 !important;
 }
 #MainMenu, footer { visibility: hidden; }
-.block-container { padding: 0 2.2rem 2.5rem; max-width: 100%; }
+header[data-testid="stHeader"],
+[data-testid="stDecoration"],
+[data-testid="stToolbar"] {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+}
+.block-container { padding: 0 2.2rem 2.5rem; max-width: 100%; padding-top: 0 !important; }
 
 .brand { font-size: 1.15rem; margin-bottom: 14px; color: #4a0f26; }
 .brand span { color: #6b3a4c; font-size: .8rem; letter-spacing: .08em; }
